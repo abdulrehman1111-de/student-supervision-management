@@ -1,129 +1,249 @@
+import React from "react";
+import { useEffect } from "react";
 import { useState } from "react";
-import heroImg from "./assets/hero.png";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
-import { useEffect } from 'react';
-import "./App.css";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-function App() {
+const App = () => {
+  const [students, setStudents] = useState([]);
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({
+    rollno: "",
+    name: "",
+    cnic: "",
+    cell: "",
+    class: "",
+    project_title: "",
+    technologies_used: "",
+  });
+
   useEffect(() => {
-    fetch("http://localhost:3000/")
-      .then((res) => res.text())
-      .then((data) => console.log(data))
-      .catch((err) => console.error(err));
+    fetch("http://localhost:3000/students")
+      .then((response) => response.json())
+      .then((data) => setStudents(data.data))
+      .catch((error) => console.log("Error fetching students data", error));
   }, []);
-  const [count, setCount] = useState(0);
+
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleFormSubmit = (event) => {
+    event.preventDefault();
+    fetch("http://localhost:3000/students", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.status === "success") {
+          console.log(data);
+          setFormData({
+            rollno: "",
+            name: "",
+            cnic: "",
+            cell: "",
+            class: "",
+            project_title: "",
+            technologies_used: "",
+          });
+
+          toast.success("Student data submitted!");
+          setShowForm(false)
+        }
+        else{
+          console.log(data)
+          toast.error(data.message)
+        }
+      })
+      .catch((error) => {
+        console.log("Error adding student data!", error);
+        toast.error("Something went wrong");
+      });
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className="container mt-4">
+      <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <h2>Student Supervision Management</h2>
+          <p className="text-muted">Manage student records and projects.</p>
         </div>
+
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={() => setShowForm(!showForm)}
+          className="btn btn-primary"
         >
-          Count is {count}
+          Add Student
         </button>
-      </section>
+      </div>
 
-      <div className="ticks"></div>
+      {showForm && (
+        <div className="card p-4 mb-4">
+          <h4 className="mb-3">Add New Student</h4>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <form onSubmit={handleFormSubmit}>
+            <div className="row">
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Roll Number</label>
+                <input
+                  required
+                  type="text"
+                  name="rollno"
+                  value={formData.rollno}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Full Name</label>
+                <input
+                  required
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">CNIC</label>
+                <input
+                  required
+                  type="text"
+                  name="cnic"
+                  value={formData.cnic}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Cell Number</label>
+                <input
+                  required
+                  type="text"
+                  name="cell"
+                  value={formData.cell}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Class</label>
+                <input
+                  required
+                  type="text"
+                  name="class"
+                  value={formData.class}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Project Title</label>
+                <input
+                  required
+                  type="text"
+                  name="project_title"
+                  value={formData.project_title}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+
+              <div className="col-12 mb-3">
+                <label className="form-label">Technologies Used</label>
+                <input
+                  required
+                  type="text"
+                  name="technologies_used"
+                  value={formData.technologies_used}
+                  onChange={handleInputChange}
+                  className="form-control"
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-success me-2">
+              Save Student
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowForm(false)}
+            >
+              Cancel
+            </button>
+          </form>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <div className="card p-3 mb-4">
+        <h5>Total Students</h5>
+        <h3>{students.length}</h3>
+      </div>
+
+      <div className="card p-3">
+        <h4 className="mb-3">Student Records</h4>
+
+        <div className="table-responsive">
+          <table className="table table-bordered table-hover">
+            <thead className="table-light">
+              <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Project Title</th>
+                <th>Technologies</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {students.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="text-center text-muted">
+                    No students found.
+                  </td>
+                </tr>
+              ) : (
+                students.map((student) => (
+                  <tr key={student.id}>
+                    <td>{student.rollno}</td>
+                    <td>{student.name}</td>
+                    <td>{student.class}</td>
+                    <td>{student.project_title}</td>
+                    <td>{student.technologies_used}</td>
+                    <td>
+                      <button className="btn btn-sm btn-warning me-2">
+                        Edit
+                      </button>
+                      <button className="btn btn-sm btn-danger">Delete</button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <ToastContainer />
+    </div>
   );
-}
+};
 
 export default App;
