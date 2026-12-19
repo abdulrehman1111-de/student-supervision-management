@@ -1,0 +1,178 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #1e293b;
+  background: #f4f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #f4f7fb;
+  color: #1e293b;
+  font-family: 'Inter', sans-serif;
+}
+
+.dashboard-page {
+  min-height: 100vh;
+  padding-top: 40px !important;
+  padding-bottom: 40px !important;
+  background:
+    radial-gradient(circle at top right, #e5efff 0, transparent 32%),
+    #f4f7fb;
+}
+
+.dashboard-page .container {
+  max-width: 1320px;
+}
+
+/* Dashboard heading */
+
+.dashboard-page h2 {
+  color: #172554;
+  letter-spacing: -1px;
+  font-size: 30px;
+}
+
+.dashboard-page h5 {
+  color: #172554;
+}
+
+.dashboard-page .text-primary {
+  color: #315ee7 !important;
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+
+/* Buttons */
+
+.btn {
+  border-radius: 9px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: #315ee7;
+  border-color: #315ee7;
+  box-shadow: 0 4px 12px rgba(49, 94, 231, 0.15);
+}
+
+.btn-primary:hover {
+  background: #244ac5;
+  border-color: #244ac5;
+  transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+  color: #315ee7;
+  border-color: #d4defa;
+}
+
+.btn-outline-primary:hover {
+  background: #315ee7;
+  border-color: #315ee7;
+}
+
+/* Cards */
+
+.card {
+  border: 1px solid #e8edf5 !important;
+  border-radius: 14px !important;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(30, 50, 90, 0.045) !important;
+}
+
+.card-body {
+  padding: 26px !important;
+}
+
+/* Student count */
+
+.card h2 {
+  font-size: 30px;
+  color: #315ee7;
+}
+
+/* Search field */
+
+.form-control {
+  min-height: 43px;
+  padding: 10px 14px;
+  border: 1px solid #dce3ee;
+  border-radius: 9px;
+  font-size: 13px;
+  background: #fbfcfe;
+}
+
+.form-control:focus {
+  border-color: #7695f5;
+  box-shadow: 0 0 0 3px rgba(49, 94, 231, 0.1);
+  background: #ffffff;
+}
+
+/* Student table */
+
+.table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table thead th {
+  padding: 15px 12px;
+  background: #f7f9fc;
+  color: #64748b;
+  border-bottom: 1px solid #e8edf5;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 17px 12px;
+  color: #475569;
+  border-bottom: 1px solid #edf1f6;
+  font-size: 13px;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-hover tbody tr:hover {
+  background: #f8faff;
+}
+
+/* Footer */
+
+.dashboard-page small {
+  color: #94a3b8;
+}
+
+/* Responsive adjustments */
+
+@media (max-width: 768px) {
+  .dashboard-page {
+    padding-top: 24px !important;
+  }
+
+  .dashboard-page h2 {
+    font-size: 25px;
+  }
+
+  .card-body {
+    padding: 18px !important;
+  }
+
+  .table tbody td {
+    padding: 13px 10px;
+  }
+}
