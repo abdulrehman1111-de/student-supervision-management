@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 const initialFormData = {
   rollno: "",
@@ -16,26 +16,17 @@ const initialFormData = {
 
 const EditStudent = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [formData, setFormData] = useState(initialFormData);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [fetchError, setFetchError] = useState("");
-  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-
     const fetchStudent = async () => {
-      setLoading(true);
-      setFetchError("");
-      setFormData(initialFormData);
-
       try {
         const response = await axios.get(
-          `http://localhost:3000/students/${id}`,
-          { signal: controller.signal }
+          `http://localhost:3000/students/${id}`
         );
 
         if (response.data.status !== "success") {
@@ -54,30 +45,19 @@ const EditStudent = () => {
           technologies_used: student.technologies_used || "",
         });
       } catch (error) {
-        if (axios.isCancel(error)) {
-          return;
-        }
-
         console.error("Error fetching student:", error);
 
         setFetchError(
           error.response?.data?.message ||
-            error.message ||
-            "Unable to connect to the server. Please try again later."
+            "Unable to retrieve student details. Please try again later."
         );
       } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     };
 
     fetchStudent();
-
-    return () => {
-      controller.abort();
-    };
-  }, [id, retry]);
+  }, [id]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -95,14 +75,25 @@ const EditStudent = () => {
       return;
     }
 
-    const cleanedData = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [
-        key,
-        value.trim(),
-      ])
-    );
+    const cleanedData = {
+      rollno: formData.rollno.trim(),
+      name: formData.name.trim(),
+      cnic: formData.cnic.trim(),
+      cell: formData.cell.trim(),
+      class: formData.class.trim(),
+      project_title: formData.project_title.trim(),
+      technologies_used: formData.technologies_used.trim(),
+    };
 
-    if (Object.values(cleanedData).some((value) => !value)) {
+    if (
+      !cleanedData.rollno ||
+      !cleanedData.name ||
+      !cleanedData.cnic ||
+      !cleanedData.cell ||
+      !cleanedData.class ||
+      !cleanedData.project_title ||
+      !cleanedData.technologies_used
+    ) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -117,7 +108,6 @@ const EditStudent = () => {
 
       if (response.data.status === "success") {
         toast.success(response.data.message);
-        navigate("/");
       }
     } catch (error) {
       console.error("Error updating student:", error);
@@ -146,21 +136,9 @@ const EditStudent = () => {
           <div className="alert alert-danger" role="alert">
             <p className="mb-3">{fetchError}</p>
 
-            <button
-              type="button"
-              className="btn btn-outline-danger me-2"
-              onClick={() => setRetry((previous) => previous + 1)}
-            >
-              Retry
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => navigate("/")}
-            >
+            <Link to="/" className="btn btn-secondary">
               Go Back
-            </button>
+            </Link>
           </div>
         ) : (
           <form onSubmit={handleFormSubmit}>
@@ -266,14 +244,9 @@ const EditStudent = () => {
               {submitting ? "Updating..." : "Update Student"}
             </button>
 
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => navigate("/")}
-              disabled={submitting}
-            >
+            <Link to="/" className="btn btn-secondary">
               Cancel
-            </button>
+            </Link>
           </form>
         )}
       </div>

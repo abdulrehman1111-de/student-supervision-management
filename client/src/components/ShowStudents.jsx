@@ -1,7 +1,7 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import DeleteStudent from "./DeleteStudent";
 
 const ShowStudents = () => {
@@ -9,71 +9,38 @@ const ShowStudents = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const navigate = useNavigate();
-
-  const fetchStudents = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await axios.get(
-        "http://localhost:3000/students"
-      );
-
-      if (!Array.isArray(response.data?.data)) {
-        throw new Error("Invalid response received from the server.");
-      }
-
-      setStudents(response.data.data);
-    } catch (error) {
-      console.error("Error fetching students:", error);
-
-      setError(
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to retrieve student records. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    let active = true;
+    const loadStudents = async () => {
+      setLoading(true);
+      setError("");
 
-    axios
-      .get("http://localhost:3000/students")
-      .then((response) => {
+      try {
+        const response = await axios.get(
+          "http://localhost:3000/students"
+        );
+
         if (!Array.isArray(response.data?.data)) {
           throw new Error("Invalid response received from the server.");
         }
 
-        if (active) {
-          setStudents(response.data.data);
-        }
-      })
-      .catch((error) => {
-        if (active) {
-          console.error("Error fetching students:", error);
+        setStudents(response.data.data);
+      } catch (error) {
+        console.error("Error fetching students:", error);
 
-          setError(
-            error.response?.data?.message ||
-              error.message ||
-              "Unable to retrieve student records. Please try again."
-          );
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
+        setError(
+          error.response?.data?.message ||
+            error.message ||
+            "Unable to retrieve student records. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
     };
-  }, []);
+
+    loadStudents();
+  }, [refresh]);
 
   const filteredStudents = students.filter((student) => {
     const name = String(student.name || "").toLowerCase();
@@ -131,7 +98,9 @@ const ShowStudents = () => {
               <span>{error}</span>
               <button
                 className="btn btn-sm btn-outline-danger"
-                onClick={fetchStudents}
+                onClick={() =>
+                  setRefresh((previous) => previous + 1)
+                }
                 disabled={loading}
               >
                 Retry
@@ -192,18 +161,18 @@ const ShowStudents = () => {
                       <td>{student.technologies_used}</td>
                       <td>
                         <div className="d-flex gap-2">
-                          <button
+                          <Link
+                            to={`/edit/${student.id}`}
                             className="btn btn-sm btn-outline-primary"
-                            onClick={() =>
-                              navigate(`/edit/${student.id}`)
-                            }
                           >
                             Edit
-                          </button>
+                          </Link>
 
                           <DeleteStudent
                             studentId={student.id}
-                            onStudentDeleted={fetchStudents}
+                            onStudentDeleted={() =>
+                              setRefresh((previous) => previous + 1)
+                            }
                           />
                         </div>
                       </td>

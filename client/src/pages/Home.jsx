@@ -1,10 +1,8 @@
 
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import ShowStudents from "../components/ShowStudents";
 
 const Home = () => {
-  const navigate = useNavigate();
-
   return (
     <div className="dashboard-page min-vh-100 py-4">
       <div className="container">
@@ -23,12 +21,12 @@ const Home = () => {
             </p>
           </div>
 
-          <button
+          <Link
+            to="/add-student"
             className="btn btn-primary px-4 py-2"
-            onClick={() => navigate("/add-student")}
           >
             + Add New Student
-          </button>
+          </Link>
         </div>
 
         <ShowStudents />

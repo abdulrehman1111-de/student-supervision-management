@@ -6,115 +6,8 @@ const db = require("./config/db.js");
 const app = express();
 const PORT = 3000;
 
-app.use(
-  cors({
-    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
-  })
-);
-
-app.use(express.json({ limit: "100kb" }));
-
-const sendError = (res, statusCode, message) => {
-  return res.status(statusCode).json({
-    message,
-    status: "failure",
-  });
-};
-
-const validateStudentId = (id) => {
-  if (!/^[1-9]\d*$/.test(id)) {
-    return false;
-  }
-
-  const numericId = Number(id);
-
-  return (
-    Number.isSafeInteger(numericId) &&
-    numericId <= 2147483647
-  );
-};
-
-const validateStudentData = (body) => {
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body)
-  ) {
-    return {
-      error: "Invalid request body. Please provide student details.",
-    };
-  }
-
-  const fields = [
-    { key: "rollno", label: "Roll number", maxLength: 30 },
-    { key: "name", label: "Name", maxLength: 100 },
-    { key: "cnic", label: "CNIC", maxLength: 15 },
-    { key: "cell", label: "Cell number", maxLength: 20 },
-    { key: "class", label: "Class", maxLength: 50 },
-    {
-      key: "project_title",
-      label: "Project title",
-      maxLength: 255,
-    },
-    {
-      key: "technologies_used",
-      label: "Technologies used",
-    },
-  ];
-
-  const values = {};
-
-  for (const field of fields) {
-    const value = body[field.key];
-
-    if (typeof value !== "string" || !value.trim()) {
-      return {
-        error: `${field.label} is required and must be valid text.`,
-      };
-    }
-
-    const trimmedValue = value.trim();
-
-    if (
-      field.maxLength &&
-      trimmedValue.length > field.maxLength
-    ) {
-      return {
-        error: `${field.label} cannot exceed ${field.maxLength} characters.`,
-      };
-    }
-
-    values[field.key] = trimmedValue;
-  }
-
-  return { values };
-};
-
-const handleDatabaseError = (res, error, operation) => {
-  console.error(`${operation}:`, error.message);
-
-  if (error.code === "ER_DUP_ENTRY") {
-    return sendError(
-      res,
-      409,
-      "This roll number already exists. Please enter a unique roll number."
-    );
-  }
-
-  if (error.code === "ER_DATA_TOO_LONG") {
-    return sendError(
-      res,
-      400,
-      "One or more fields exceed the maximum allowed length."
-    );
-  }
-
-  return sendError(
-    res,
-    500,
-    "A database error occurred. Please try again later."
-  );
-};
+app.use(cors());
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.status(200).send("Backend is working!");
@@ -127,11 +20,10 @@ app.get("/students", (req, res) => {
     if (error) {
       console.error("Error retrieving students:", error.message);
 
-      return sendError(
-        res,
-        500,
-        "Unable to retrieve student records. Please try again later."
-      );
+      return res.status(500).json({
+        message: "Unable to retrieve student records.",
+        status: "failure",
+      });
     }
 
     return res.status(200).json({
@@ -143,11 +35,43 @@ app.get("/students", (req, res) => {
 });
 
 app.post("/students", (req, res) => {
-  const { values, error: validationError } =
-    validateStudentData(req.body);
+  const {
+    rollno,
+    name,
+    cnic,
+    cell,
+    class: studentClass,
+    project_title,
+    technologies_used,
+  } = req.body;
 
-  if (validationError) {
-    return sendError(res, 400, validationError);
+  if (
+    !rollno?.trim() ||
+    !name?.trim() ||
+    !cnic?.trim() ||
+    !cell?.trim() ||
+    !studentClass?.trim() ||
+    !project_title?.trim() ||
+    !technologies_used?.trim()
+  ) {
+    return res.status(400).json({
+      message: "Please fill in all required fields.",
+      status: "failure",
+    });
+  }
+
+  if (
+    rollno.trim().length > 30 ||
+    name.trim().length > 100 ||
+    cnic.trim().length > 15 ||
+    cell.trim().length > 20 ||
+    studentClass.trim().length > 50 ||
+    project_title.trim().length > 255
+  ) {
+    return res.status(400).json({
+      message: "One or more fields exceed the maximum allowed length.",
+      status: "failure",
+    });
   }
 
   const sql = `
@@ -157,22 +81,30 @@ app.post("/students", (req, res) => {
   `;
 
   const params = [
-    values.rollno,
-    values.name,
-    values.cnic,
-    values.cell,
-    values.class,
-    values.project_title,
-    values.technologies_used,
+    rollno.trim(),
+    name.trim(),
+    cnic.trim(),
+    cell.trim(),
+    studentClass.trim(),
+    project_title.trim(),
+    technologies_used.trim(),
   ];
 
   db.query(sql, params, (error, result) => {
     if (error) {
-      return handleDatabaseError(
-        res,
-        error,
-        "Student record not inserted"
-      );
+      console.error("Error adding student:", error.message);
+
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({
+          message: "This roll number already exists.",
+          status: "failure",
+        });
+      }
+
+      return res.status(500).json({
+        message: "Unable to add student. Please try again later.",
+        status: "failure",
+      });
     }
 
     return res.status(201).json({
@@ -186,12 +118,14 @@ app.post("/students", (req, res) => {
 app.get("/students/:id", (req, res) => {
   const { id } = req.params;
 
-  if (!validateStudentId(id)) {
-    return sendError(
-      res,
-      400,
-      "Invalid student ID. Please provide a valid ID."
-    );
+  if (
+    !/^[1-9]\d*$/.test(id) ||
+    Number(id) > 2147483647
+  ) {
+    return res.status(400).json({
+      message: "Please provide a valid student ID.",
+      status: "failure",
+    });
   }
 
   const sql = "SELECT * FROM students WHERE id = ?";
@@ -200,19 +134,17 @@ app.get("/students/:id", (req, res) => {
     if (error) {
       console.error("Error fetching student:", error.message);
 
-      return sendError(
-        res,
-        500,
-        "Unable to retrieve student details. Please try again later."
-      );
+      return res.status(500).json({
+        message: "Unable to retrieve student details.",
+        status: "failure",
+      });
     }
 
     if (results.length === 0) {
-      return sendError(
-        res,
-        404,
-        "Student record not found. Please check the student ID."
-      );
+      return res.status(404).json({
+        message: "Student record not found.",
+        status: "failure",
+      });
     }
 
     return res.status(200).json({
@@ -226,19 +158,53 @@ app.get("/students/:id", (req, res) => {
 app.put("/students/:id", (req, res) => {
   const { id } = req.params;
 
-  if (!validateStudentId(id)) {
-    return sendError(
-      res,
-      400,
-      "Invalid student ID. Please provide a valid ID."
-    );
+  if (
+    !/^[1-9]\d*$/.test(id) ||
+    Number(id) > 2147483647
+  ) {
+    return res.status(400).json({
+      message: "Please provide a valid student ID.",
+      status: "failure",
+    });
   }
 
-  const { values, error: validationError } =
-    validateStudentData(req.body);
+  const {
+    rollno,
+    name,
+    cnic,
+    cell,
+    class: studentClass,
+    project_title,
+    technologies_used,
+  } = req.body;
 
-  if (validationError) {
-    return sendError(res, 400, validationError);
+  if (
+    !rollno?.trim() ||
+    !name?.trim() ||
+    !cnic?.trim() ||
+    !cell?.trim() ||
+    !studentClass?.trim() ||
+    !project_title?.trim() ||
+    !technologies_used?.trim()
+  ) {
+    return res.status(400).json({
+      message: "Please fill in all required fields.",
+      status: "failure",
+    });
+  }
+
+  if (
+    rollno.trim().length > 30 ||
+    name.trim().length > 100 ||
+    cnic.trim().length > 15 ||
+    cell.trim().length > 20 ||
+    studentClass.trim().length > 50 ||
+    project_title.trim().length > 255
+  ) {
+    return res.status(400).json({
+      message: "One or more fields exceed the maximum allowed length.",
+      status: "failure",
+    });
   }
 
   const sql = `
@@ -254,23 +220,31 @@ app.put("/students/:id", (req, res) => {
   `;
 
   const params = [
-    values.rollno,
-    values.name,
-    values.cnic,
-    values.cell,
-    values.class,
-    values.project_title,
-    values.technologies_used,
+    rollno.trim(),
+    name.trim(),
+    cnic.trim(),
+    cell.trim(),
+    studentClass.trim(),
+    project_title.trim(),
+    technologies_used.trim(),
     id,
   ];
 
   db.query(sql, params, (error, result) => {
     if (error) {
-      return handleDatabaseError(
-        res,
-        error,
-        "Error updating student"
-      );
+      console.error("Error updating student:", error.message);
+
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({
+          message: "This roll number already exists.",
+          status: "failure",
+        });
+      }
+
+      return res.status(500).json({
+        message: "Unable to update student. Please try again later.",
+        status: "failure",
+      });
     }
 
     if (result.affectedRows === 0) {
@@ -279,24 +253,19 @@ app.put("/students/:id", (req, res) => {
         [id],
         (checkError, results) => {
           if (checkError) {
-            console.error(
-              "Error checking student existence:",
-              checkError.message
-            );
+            console.error("Error checking student:", checkError.message);
 
-            return sendError(
-              res,
-              500,
-              "Unable to verify student record. Please try again later."
-            );
+            return res.status(500).json({
+              message: "Unable to verify student record.",
+              status: "failure",
+            });
           }
 
           if (results.length === 0) {
-            return sendError(
-              res,
-              404,
-              "Student record not found. No changes were made."
-            );
+            return res.status(404).json({
+              message: "Student record not found.",
+              status: "failure",
+            });
           }
 
           return res.status(200).json({
@@ -319,12 +288,14 @@ app.put("/students/:id", (req, res) => {
 app.delete("/students/:id", (req, res) => {
   const { id } = req.params;
 
-  if (!validateStudentId(id)) {
-    return sendError(
-      res,
-      400,
-      "Invalid student ID. Please provide a valid ID."
-    );
+  if (
+    !/^[1-9]\d*$/.test(id) ||
+    Number(id) > 2147483647
+  ) {
+    return res.status(400).json({
+      message: "Please provide a valid student ID.",
+      status: "failure",
+    });
   }
 
   const sql = "DELETE FROM students WHERE id = ?";
@@ -333,19 +304,17 @@ app.delete("/students/:id", (req, res) => {
     if (error) {
       console.error("Error deleting student:", error.message);
 
-      return sendError(
-        res,
-        500,
-        "Unable to delete student record. Please try again later."
-      );
+      return res.status(500).json({
+        message: "Unable to delete student record.",
+        status: "failure",
+      });
     }
 
     if (result.affectedRows === 0) {
-      return sendError(
-        res,
-        404,
-        "Student record not found. It may have already been deleted."
-      );
+      return res.status(404).json({
+        message: "Student record not found.",
+        status: "failure",
+      });
     }
 
     return res.status(200).json({
@@ -356,11 +325,10 @@ app.delete("/students/:id", (req, res) => {
 });
 
 app.use((req, res) => {
-  return sendError(
-    res,
-    404,
-    "The requested API endpoint does not exist."
-  );
+  return res.status(404).json({
+    message: "The requested API endpoint does not exist.",
+    status: "failure",
+  });
 });
 
 app.use((error, req, res, next) => {
@@ -369,37 +337,23 @@ app.use((error, req, res, next) => {
   }
 
   if (error.type === "entity.parse.failed") {
-    return sendError(
-      res,
-      400,
-      "Invalid JSON request body."
-    );
-  }
-
-  if (error.type === "entity.too.large") {
-    return sendError(
-      res,
-      413,
-      "Request body is too large."
-    );
+    return res.status(400).json({
+      message: "Invalid JSON request body.",
+      status: "failure",
+    });
   }
 
   console.error("Unexpected server error:", error.message);
 
-  return sendError(
-    res,
-    500,
-    "An unexpected server error occurred."
-  );
+  return res.status(500).json({
+    message: "An unexpected server error occurred.",
+    status: "failure",
+  });
 });
 
 db.connect((error) => {
   if (error) {
-    console.error(
-      "Database connection failed:",
-      error.message
-    );
-
+    console.error("Database connection failed:", error.message);
     process.exit(1);
   }
 

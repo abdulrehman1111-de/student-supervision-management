@@ -1,12 +1,6 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root {
-  font-family: 'Inter', sans-serif;
-  color: #1e293b;
-  background: #f4f7fb;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -23,34 +17,28 @@ body {
   min-height: 100vh;
   padding-top: 40px !important;
   padding-bottom: 40px !important;
-  background:
-    radial-gradient(circle at top right, #e5efff 0, transparent 32%),
-    #f4f7fb;
+  background: radial-gradient(circle at top right, #e5efff 0, transparent 32%), #f4f7fb;
 }
 
-.dashboard-page .container {
+.dashboard-container {
   max-width: 1320px;
 }
 
-/* Dashboard heading */
-
-.dashboard-page h2 {
+.dashboard-heading {
   color: #172554;
   letter-spacing: -1px;
   font-size: 30px;
 }
 
-.dashboard-page h5 {
+.dashboard-subheading {
   color: #172554;
 }
 
-.dashboard-page .text-primary {
+.dashboard-label {
   color: #315ee7 !important;
   letter-spacing: 1px;
   font-size: 12px;
 }
-
-/* Buttons */
 
 .btn {
   border-radius: 9px;
@@ -80,8 +68,6 @@ body {
   border-color: #315ee7;
 }
 
-/* Cards */
-
 .card {
   border: 1px solid #e8edf5 !important;
   border-radius: 14px !important;
@@ -93,14 +79,10 @@ body {
   padding: 26px !important;
 }
 
-/* Student count */
-
-.card h2 {
+.student-count {
   font-size: 30px;
   color: #315ee7;
 }
-
-/* Search field */
 
 .form-control {
   min-height: 43px;
@@ -116,8 +98,6 @@ body {
   box-shadow: 0 0 0 3px rgba(49, 94, 231, 0.1);
   background: #ffffff;
 }
-
-/* Student table */
 
 .table {
   margin-bottom: 0;
@@ -151,20 +131,16 @@ body {
   background: #f8faff;
 }
 
-/* Footer */
-
-.dashboard-page small {
+.dashboard-footer {
   color: #94a3b8;
 }
-
-/* Responsive adjustments */
 
 @media (max-width: 768px) {
   .dashboard-page {
     padding-top: 24px !important;
   }
 
-  .dashboard-page h2 {
+  .dashboard-heading {
     font-size: 25px;
   }
 

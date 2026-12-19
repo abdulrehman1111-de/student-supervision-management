@@ -2,7 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const initialFormData = {
   rollno: "",
@@ -15,8 +15,6 @@ const initialFormData = {
 };
 
 const AddStudent = () => {
-  const navigate = useNavigate();
-
   const [formData, setFormData] = useState(initialFormData);
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,14 +34,25 @@ const AddStudent = () => {
       return;
     }
 
-    const cleanedData = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [
-        key,
-        value.trim(),
-      ])
-    );
+    const cleanedData = {
+      rollno: formData.rollno.trim(),
+      name: formData.name.trim(),
+      cnic: formData.cnic.trim(),
+      cell: formData.cell.trim(),
+      class: formData.class.trim(),
+      project_title: formData.project_title.trim(),
+      technologies_used: formData.technologies_used.trim(),
+    };
 
-    if (Object.values(cleanedData).some((value) => !value)) {
+    if (
+      !cleanedData.rollno ||
+      !cleanedData.name ||
+      !cleanedData.cnic ||
+      !cleanedData.cell ||
+      !cleanedData.class ||
+      !cleanedData.project_title ||
+      !cleanedData.technologies_used
+    ) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -59,7 +68,6 @@ const AddStudent = () => {
       if (response.data.status === "success") {
         toast.success(response.data.message);
         setFormData(initialFormData);
-        navigate("/");
       }
     } catch (error) {
       console.error("Error adding student:", error);
@@ -181,14 +189,12 @@ const AddStudent = () => {
             {submitting ? "Saving..." : "Save Student"}
           </button>
 
-          <button
-            type="button"
+          <Link
+            to="/"
             className="btn btn-secondary"
-            onClick={() => navigate("/")}
-            disabled={submitting}
           >
             Cancel
-          </button>
+          </Link>
         </form>
       </div>
     </div>
