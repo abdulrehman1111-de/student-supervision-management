@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 * {
@@ -8,8 +7,8 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #f4f7fb;
-  color: #1e293b;
+  background: #000000;
+  color: #f5f5f5;
   font-family: 'Inter', sans-serif;
 }
 
@@ -17,7 +16,7 @@ body {
   min-height: 100vh;
   padding-top: 40px !important;
   padding-bottom: 40px !important;
-  background: radial-gradient(circle at top right, #e5efff 0, transparent 32%), #f4f7fb;
+  background: radial-gradient(circle at top right, #001b45 0, transparent 34%), #000000;
 }
 
 .dashboard-container {
@@ -25,17 +24,17 @@ body {
 }
 
 .dashboard-heading {
-  color: #172554;
+  color: #ffffff;
   letter-spacing: -1px;
   font-size: 30px;
 }
 
 .dashboard-subheading {
-  color: #172554;
+  color: #e5e5e5;
 }
 
 .dashboard-label {
-  color: #315ee7 !important;
+  color: #0066ff !important;
   letter-spacing: 1px;
   font-size: 12px;
 }
@@ -47,32 +46,36 @@ body {
 }
 
 .btn-primary {
-  background: #315ee7;
-  border-color: #315ee7;
-  box-shadow: 0 4px 12px rgba(49, 94, 231, 0.15);
+  background: #0066ff;
+  border-color: #0066ff;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
 }
 
 .btn-primary:hover {
-  background: #244ac5;
-  border-color: #244ac5;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
   transform: translateY(-1px);
 }
 
 .btn-outline-primary {
-  color: #315ee7;
-  border-color: #d4defa;
+  color: #1680ff;
+  border-color: #0066ff;
 }
 
 .btn-outline-primary:hover {
-  background: #315ee7;
-  border-color: #315ee7;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
 }
 
 .card {
-  border: 1px solid #e8edf5 !important;
+  border: 1px solid #1c2b40 !important;
   border-radius: 14px !important;
-  background: #ffffff;
-  box-shadow: 0 5px 20px rgba(30, 50, 90, 0.045) !important;
+  background: #080808;
+  color: #f5f5f5;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5) !important;
 }
 
 .card-body {
@@ -81,34 +84,45 @@ body {
 
 .student-count {
   font-size: 30px;
-  color: #315ee7;
+  color: #1680ff;
 }
 
 .form-control {
   min-height: 43px;
   padding: 10px 14px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #26364d;
   border-radius: 9px;
   font-size: 13px;
-  background: #fbfcfe;
+  background: #050505;
+  color: #ffffff;
+}
+
+.form-control::placeholder {
+  color: #777777;
 }
 
 .form-control:focus {
-  border-color: #7695f5;
-  box-shadow: 0 0 0 3px rgba(49, 94, 231, 0.1);
-  background: #ffffff;
+  border-color: #0066ff;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.2);
+  background: #080808;
+  color: #ffffff;
 }
 
 .table {
   margin-bottom: 0;
   vertical-align: middle;
+  --bs-table-color: #e5e5e5;
+  --bs-table-bg: transparent;
+  --bs-table-border-color: #202020;
+  --bs-table-hover-color: #ffffff;
+  --bs-table-hover-bg: #00132e;
 }
 
 .table thead th {
   padding: 15px 12px;
-  background: #f7f9fc;
-  color: #64748b;
-  border-bottom: 1px solid #e8edf5;
+  background: #101010;
+  color: #1680ff;
+  border-bottom: 1px solid #26364d;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -118,8 +132,8 @@ body {
 
 .table tbody td {
   padding: 17px 12px;
-  color: #475569;
-  border-bottom: 1px solid #edf1f6;
+  color: #e5e5e5;
+  border-bottom: 1px solid #202020;
   font-size: 13px;
 }
 
@@ -128,11 +142,31 @@ body {
 }
 
 .table-hover tbody tr:hover {
-  background: #f8faff;
+  --bs-table-bg-state: #00132e;
 }
 
 .dashboard-footer {
-  color: #94a3b8;
+  color: #777777;
+}
+
+.dashboard-subheading {
+  color: #bdbdbd !important;
+}
+
+.dashboard-heading {
+  color: #ffffff !important;
+}
+
+.dashboard-footer {
+  color: #999999 !important;
+}
+
+.text-muted {
+  color: #a3a3a3 !important;
+}
+
+.dashboard-subheading {
+  color: #bdbdbd !important;
 }
 
 @media (max-width: 768px) {

@@ -183,7 +183,7 @@ const AddStudent = () => {
 
           <button
             type="submit"
-            className="btn btn-success me-2"
+            className="btn btn-primary me-2"
             disabled={submitting}
           >
             {submitting ? "Saving..." : "Save Student"}

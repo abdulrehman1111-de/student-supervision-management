@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -26,7 +25,7 @@ const EditStudent = () => {
     const fetchStudent = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:3000/students/${id}`
+          `http://localhost:3000/students/${id}`,
         );
 
         if (response.data.status !== "success") {
@@ -49,7 +48,7 @@ const EditStudent = () => {
 
         setFetchError(
           error.response?.data?.message ||
-            "Unable to retrieve student details. Please try again later."
+            "Unable to retrieve student details. Please try again later.",
         );
       } finally {
         setLoading(false);
@@ -103,7 +102,7 @@ const EditStudent = () => {
     try {
       const response = await axios.put(
         `http://localhost:3000/students/${id}`,
-        cleanedData
+        cleanedData,
       );
 
       if (response.data.status === "success") {
@@ -114,7 +113,7 @@ const EditStudent = () => {
 
       toast.error(
         error.response?.data?.message ||
-          "Unable to connect to the server. Please try again later."
+          "Unable to connect to the server. Please try again later.",
       );
     } finally {
       setSubmitting(false);
@@ -128,9 +127,7 @@ const EditStudent = () => {
 
         {loading ? (
           <div className="text-center py-5">
-            <p className="text-muted mb-0">
-              Loading student details...
-            </p>
+            <p className="text-muted mb-0">Loading student details...</p>
           </div>
         ) : fetchError ? (
           <div className="alert alert-danger" role="alert">
@@ -238,7 +235,7 @@ const EditStudent = () => {
 
             <button
               type="submit"
-              className="btn btn-success me-2"
+              className="btn btn-primary me-2"
               disabled={submitting}
             >
               {submitting ? "Updating..." : "Update Student"}
