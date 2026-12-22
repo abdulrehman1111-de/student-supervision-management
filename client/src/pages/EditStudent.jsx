@@ -70,7 +70,7 @@ const EditStudent = () => {
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
-    if (submitting || loading || fetchError) {
+    if (submitting) {
       return;
     }
 

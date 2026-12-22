@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const db = require("./config/db.js");
@@ -35,15 +34,13 @@ app.get("/students", (req, res) => {
 });
 
 app.post("/students", (req, res) => {
-  const {
-    rollno,
-    name,
-    cnic,
-    cell,
-    class: studentClass,
-    project_title,
-    technologies_used,
-  } = req.body;
+  const rollno = req.body.rollno;
+  const name = req.body.name;
+  const cnic = req.body.cnic;
+  const cell = req.body.cell;
+  const studentClass = req.body.class;
+  const project_title = req.body.project_title;
+  const technologies_used = req.body.technologies_used;
 
   if (
     !rollno?.trim() ||
@@ -56,20 +53,6 @@ app.post("/students", (req, res) => {
   ) {
     return res.status(400).json({
       message: "Please fill in all required fields.",
-      status: "failure",
-    });
-  }
-
-  if (
-    rollno.trim().length > 30 ||
-    name.trim().length > 100 ||
-    cnic.trim().length > 15 ||
-    cell.trim().length > 20 ||
-    studentClass.trim().length > 50 ||
-    project_title.trim().length > 255
-  ) {
-    return res.status(400).json({
-      message: "One or more fields exceed the maximum allowed length.",
       status: "failure",
     });
   }
@@ -118,9 +101,12 @@ app.post("/students", (req, res) => {
 app.get("/students/:id", (req, res) => {
   const { id } = req.params;
 
+  const studentId = Number(id);
+
   if (
-    !/^[1-9]\d*$/.test(id) ||
-    Number(id) > 2147483647
+    !Number.isInteger(studentId) ||
+    studentId <= 0 ||
+    studentId > 2147483647
   ) {
     return res.status(400).json({
       message: "Please provide a valid student ID.",
@@ -158,9 +144,12 @@ app.get("/students/:id", (req, res) => {
 app.put("/students/:id", (req, res) => {
   const { id } = req.params;
 
+  const studentId = Number(id);
+
   if (
-    !/^[1-9]\d*$/.test(id) ||
-    Number(id) > 2147483647
+    !Number.isInteger(studentId) ||
+    studentId <= 0 ||
+    studentId > 2147483647
   ) {
     return res.status(400).json({
       message: "Please provide a valid student ID.",
@@ -168,15 +157,13 @@ app.put("/students/:id", (req, res) => {
     });
   }
 
-  const {
-    rollno,
-    name,
-    cnic,
-    cell,
-    class: studentClass,
-    project_title,
-    technologies_used,
-  } = req.body;
+  const rollno = req.body.rollno;
+  const name = req.body.name;
+  const cnic = req.body.cnic;
+  const cell = req.body.cell;
+  const studentClass = req.body.class;
+  const project_title = req.body.project_title;
+  const technologies_used = req.body.technologies_used;
 
   if (
     !rollno?.trim() ||
@@ -272,7 +259,7 @@ app.put("/students/:id", (req, res) => {
             message: "Student details are already up to date!",
             status: "success",
           });
-        }
+        },
       );
 
       return;
@@ -288,9 +275,12 @@ app.put("/students/:id", (req, res) => {
 app.delete("/students/:id", (req, res) => {
   const { id } = req.params;
 
+  const studentId = Number(id);
+
   if (
-    !/^[1-9]\d*$/.test(id) ||
-    Number(id) > 2147483647
+    !Number.isInteger(studentId) ||
+    studentId <= 0 ||
+    studentId > 2147483647
   ) {
     return res.status(400).json({
       message: "Please provide a valid student ID.",

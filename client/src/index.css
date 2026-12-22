@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 * {
@@ -24,13 +25,13 @@ body {
 }
 
 .dashboard-heading {
-  color: #ffffff;
+  color: #ffffff !important;
   letter-spacing: -1px;
   font-size: 30px;
 }
 
 .dashboard-subheading {
-  color: #e5e5e5;
+  color: #bdbdbd !important;
 }
 
 .dashboard-label {
@@ -146,27 +147,11 @@ body {
 }
 
 .dashboard-footer {
-  color: #777777;
-}
-
-.dashboard-subheading {
-  color: #bdbdbd !important;
-}
-
-.dashboard-heading {
-  color: #ffffff !important;
-}
-
-.dashboard-footer {
   color: #999999 !important;
 }
 
 .text-muted {
   color: #a3a3a3 !important;
-}
-
-.dashboard-subheading {
-  color: #bdbdbd !important;
 }
 
 @media (max-width: 768px) {

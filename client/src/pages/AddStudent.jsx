@@ -30,10 +30,6 @@ const AddStudent = () => {
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
-    if (submitting) {
-      return;
-    }
-
     const cleanedData = {
       rollno: formData.rollno.trim(),
       name: formData.name.trim(),
